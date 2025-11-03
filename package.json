@@ -3,8 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "build:wasm": "cd hw_wasm && wasm-pack build --target web --out-dir ../wasms/hw_wasm",
     "dev": "next dev",
-    "build": "next build",
+    "build": "pnpm build:wasm && next build",
     "start": "next start",
     "lint": "eslint"
   },
