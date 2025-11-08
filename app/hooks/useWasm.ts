@@ -14,9 +14,14 @@ export default function useWasm() {
       const wasm: InitOutput = await init(input);
       setWasmModule(wasm);
       setReady(true);
-    } catch (e) {
-      setError(e as Error);
-      setReady(false);
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : String(e);
+      if (!message.startsWith("Using exceptions for control flow,")) {
+        setError(e instanceof Error ? e : new Error(message));
+        setReady(false);
+      } else {
+        setReady(true);
+      }
     }
   }, []);
 
