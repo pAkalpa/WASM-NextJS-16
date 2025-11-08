@@ -1,27 +1,36 @@
+#![allow(special_module_name)]
+mod render;
+use std::sync::Mutex;
+
+static GLOBAL_TEXT: Mutex<String> = Mutex::new(String::new());
+
+#[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::*;
 
+#[cfg(target_arch = "wasm32")]
 #[wasm_bindgen]
-pub fn add(left: u64, right: u64) -> u64 {
-    left + right
+pub fn set_global_text(text: &str) {
+    let mut global_text = GLOBAL_TEXT.lock().unwrap();
+    *global_text = text.to_string();
 }
 
+#[cfg(target_arch = "wasm32")]
 #[wasm_bindgen]
-extern "C" {
-    fn alert(s: &str);
+pub fn get_global_text() -> String {
+    let global_text = GLOBAL_TEXT.lock().unwrap();
+    global_text.to_string()
 }
 
-#[wasm_bindgen]
-pub fn greet(name: &str) {
-    alert(&format!("Hello, {name}!"));
-}
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen(start)]
+pub fn start() -> Result<(), JsValue> {
+    console_log::init_with_level(log::Level::Debug).unwrap();
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+    use log::info;
+    info!("Logging works!");
 
-    #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
-    }
+    std::panic::set_hook(Box::new(console_error_panic_hook::hook));
+    render::run_rendering();
+
+    Ok(())
 }
